@@ -1,0 +1,235 @@
+
+from pathlib import Path
+
+project = Path("MusicPlayer")
+
+files = {
+    "Song.h": """#ifndef SONG_H
+#define SONG_H
+
+#include <string>
+using namespace std;
+
+struct Song {
+    int id;
+    string title;
+    string artist;
+    string genre;
+    int playCount = 0;
+    double rating = 0.0;
+};
+
+#endif
+""",
+
+    "SearchingSorting.h": """#ifndef SEARCHING_SORTING_H
+#define SEARCHING_SORTING_H
+
+#include "Song.h"
+#include <vector>
+using namespace std;
+
+int linearSearch(const vector<Song>& songs, string title);
+void sortByTitle(vector<Song>& songs);
+void sortByPlayCount(vector<Song>& songs);
+
+#endif
+""",
+
+    "SearchingSorting.cpp": """#include "SearchingSorting.h"
+#include <algorithm>
+
+int linearSearch(const vector<Song>& songs, string title) {
+    for (int i = 0; i < songs.size(); i++) {
+        if (songs[i].title == title)
+            return i;
+    }
+    return -1;
+}
+
+void sortByTitle(vector<Song>& songs) {
+    sort(songs.begin(), songs.end(),
+         [](const Song& a, const Song& b) {
+             return a.title < b.title;
+         });
+}
+
+void sortByPlayCount(vector<Song>& songs) {
+    sort(songs.begin(), songs.end(),
+         [](const Song& a, const Song& b) {
+             return a.playCount > b.playCount;
+         });
+}
+""",
+
+    "Playlist.h": """#ifndef PLAYLIST_H
+#define PLAYLIST_H
+
+#include "Song.h"
+#include <vector>
+using namespace std;
+
+class Playlist {
+private:
+    vector<Song*> songs;
+
+public:
+    void addSong(Song* song);
+    void removeSong(int id);
+    void displayPlaylist() const;
+};
+
+#endif
+""",
+
+    "Playlist.cpp": """#include "Playlist.h"
+#include <iostream>
+using namespace std;
+
+void Playlist::addSong(Song* song) {
+    if (song != nullptr)
+        songs.push_back(song);
+}
+
+void Playlist::removeSong(int id) {
+    for (int i = 0; i < songs.size(); i++) {
+        if (songs[i]->id == id) {
+            songs.erase(songs.begin() + i);
+            return;
+        }
+    }
+}
+
+void Playlist::displayPlaylist() const {
+    for (const Song* song : songs) {
+        cout << song->title << " - " << song->artist << endl;
+    }
+}
+""",
+
+    "Wrapped.h": """#ifndef WRAPPED_H
+#define WRAPPED_H
+
+#include "Song.h"
+#include <vector>
+using namespace std;
+
+void playSong(Song& song);
+void showWrapped(const vector<Song>& songs);
+
+#endif
+""",
+
+    "Wrapped.cpp": """#include "Wrapped.h"
+#include <iostream>
+using namespace std;
+
+void playSong(Song& song) {
+    song.playCount++;
+    cout << "Now playing: " << song.title << endl;
+}
+
+void showWrapped(const vector<Song>& songs) {
+    if (songs.empty()) {
+        cout << "No listening data yet.\\n";
+        return;
+    }
+
+    const Song* mostPlayed = &songs[0];
+
+    for (const Song& song : songs) {
+        if (song.playCount > mostPlayed->playCount)
+            mostPlayed = &song;
+    }
+
+    cout << "\\n===== YOUR WRAPPED =====\\n";
+    cout << "Most played: " << mostPlayed->title << endl;
+    cout << "Times played: " << mostPlayed->playCount << endl;
+}
+
+""",
+
+    "Integration.h": """#ifndef INTEGRATION_H
+#define INTEGRATION_H
+
+void runDemo();
+
+#endif
+""",
+
+    "Integration.cpp": """#include "Integration.h"
+#include "Song.h"
+#include "Playlist.h"
+#include "SearchingSorting.h"
+#include "Wrapped.h"
+#include <iostream>
+#include <vector>
+using namespace std;
+
+void runDemo() {
+    vector<Song> library = {
+        {1, "Blinding Lights", "The Weeknd", "Pop"},
+        {2, "505", "Arctic Monkeys", "Indie"},
+        {3, "Yellow", "Coldplay", "Rock"}
+    };
+
+    Playlist playlist;
+
+    playlist.addSong(&library[0]);
+    playlist.addSong(&library[1]);
+
+    playSong(library[0]);
+
+    cout << "\\nPlaylist:\\n";
+    playlist.displayPlaylist();
+
+    showWrapped(library);
+}
+""",
+
+    "GUI.cpp": """// This file is a placeholder for the optional graphical GUI.
+// The current project demo uses a console menu.
+// A real graphical interface can be added later using Qt or SFML.
+""",
+
+    "main.cpp": """#include "Integration.h"
+
+int main() {
+    runDemo();
+    return 0;
+}
+""",
+
+    "README.md": """# Music Player - Data Structures Project
+
+## Description
+A C++ music player project demonstrating data structures and algorithms.
+
+## Features
+- Song library
+- Searching and sorting
+- Playlist management
+- Listening statistics (Wrapped)
+- Integration demo
+- Optional graphical interface
+
+## Technologies
+- C++
+- Data Structures
+- Git and GitHub
+
+## Team
+Add the names of the six team members here.
+
+## How to Run
+Compile all .cpp files together using a C++ compiler.
+"""
+}
+
+for filename, content in files.items():
+    path = project / filename
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+
+print("Music Player project created successfully!")
+print(f"Location: {project.resolve()}")
