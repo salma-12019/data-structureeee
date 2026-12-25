@@ -8,7 +8,7 @@ using namespace std;
 2- defult constructor ???
 bs kda
 */
-class Song(){
+class Song{
     public:
     string title;
     string artist;
