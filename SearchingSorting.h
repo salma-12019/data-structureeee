@@ -1,7 +1,7 @@
 #pragma once
 #include <vector>
 #include <string>
-#include "Song.h"
+#include "song.h"
 
 // Options for which song attribute to sort by
 enum class SortBy {

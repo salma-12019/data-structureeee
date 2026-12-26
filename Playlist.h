@@ -1,113 +1,68 @@
-/* for the header of the playlist a doubly linked list is what I will use in it
-notes; we need to change the input data to call the Song class
-playlist functions
-1-append
-2-show name of playlist
-3-go back and front
-4-search for song by name */
-
-#ifndef PLAYLIST_H
-#define PLAYLIST_H
-
+#pragma once
 #include <string>
-#include <iostream>
+#include <vector>
 #include "song.h"
-using namespace std;
 
-class Node {
-public:
+// One box in the list: a song plus arrows to its neighbours
+struct Node {
     Song song;
-    Node* next;
-    Node* prev;
-
-    Node(Song s) {
-        song = s;
-        next = nullptr;
-        prev = nullptr;
-    }
+    Node* next = nullptr;
+    Node* prev = nullptr;
+    Node(const Song& s) : song(s) {}
 };
 
-class playlist { // doubly linked list
-private:
-    string name;
-    Node* head;
-    Node* tail;
-    Node* current; // to check the current song
-    int counter; // gives each song a number in a function
+// Doubly linked list of songs
+class Playlist {
+    Node* head = nullptr;     // first song
+    Node* tail = nullptr;     // last song
+    Node* current = nullptr;  // selected song
 
 public:
-    playlist() {
-        name = "blank";
-        head = nullptr;
-        tail = nullptr;
-        current = nullptr;
-        counter = 0; // initialized so it doesn't hold garbage
+    std::string name = "My Playlist";
+
+    Playlist() = default;
+    Playlist(const Playlist&) = delete;             // copying would free nodes twice
+    Playlist& operator=(const Playlist&) = delete;
+
+    ~Playlist() {                        // free the memory of every node
+        while (head != nullptr) {
+            Node* temp = head;
+            head = head->next;
+            delete temp;
+        }
     }
 
-    // 1- append add song to the end of playlist
-    void append(Song s) {
-        Node* newNode = new Node(s);
-        counter++;
+    void append(const Song& s) {         // add at the end, O(1)
+        Node* node = new Node(s);
         if (head == nullptr) {
-            head = newNode;
-            tail = newNode;
-            current = newNode; // fixed capitalization (newNode)
+            head = tail = current = node;
         } else {
-            tail->next = newNode;
-            newNode->prev = tail;
-            tail = newNode;
+            tail->next = node;
+            node->prev = tail;
+            tail = node;
         }
     }
 
-    // 2- show playlist name
-    void setname(string pname) {
-        name = pname;
+    // Each of these returns the song now playing, or nullptr if it can't move
+    Song* play() {
+        if (current == nullptr) return nullptr;
+        current->song.playCount++;
+        return &current->song;
+    }
+    Song* next() {
+        if (current == nullptr || current->next == nullptr) return nullptr;
+        current = current->next;
+        return play();
+    }
+    Song* previous() {
+        if (current == nullptr || current->prev == nullptr) return nullptr;
+        current = current->prev;
+        return play();
     }
 
-    void showname() {
-        cout << "Your Playlist:" << name;
-    }
-
-    // 3- go back and go front
-    void gofront() { // go to next song
-        if (current == nullptr) {
-            cout << "playlist is empty" << endl;
-        } else if (current->next != nullptr) {
-            current = current->next;
-            current->song.playcount();
-            cout << "playing:" << current->song.title << endl;
-        } else {
-            cout << "last song" << endl;
-        }
-    }
-
-    void goBack() { // move to previous song
-        if (current == nullptr) {
-            cout << "empty" << endl;
-        } else if (current->prev != nullptr) {
-            current = current->prev;
-            current->song.playcount(); // updates count for Wrapped
-            cout << "playing: " << current->song.title << " - " << current->song.artist << endl;
-        } else {
-            cout << "first song" << endl;
-        }
-    }
-
-    // 4-search by name
-    Node* searchByName(string songName) {
-        Node* temp = head;
-        int pos = 1; // counter to show the song's number
-        while (temp != nullptr) {
-            if (temp->song.title == songName) {
-                cout << "Found #" << pos << ": " << temp->song.title << " by " << temp->song.artist << endl;
-                return temp;
-            }
-            temp = temp->next;
-            pos++;
-        }
-        cout << "Song not found." << endl;
-        return nullptr;
+    std::vector<Song> toVector() const { // copy the list into an array, O(n)
+        std::vector<Song> songs;
+        for (Node* n = head; n != nullptr; n = n->next) songs.push_back(n->song);
+        return songs;
     }
 };
-
-#endif

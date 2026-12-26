@@ -1,39 +1,14 @@
-#ifndef SONG_H
-#define SONG_H
+#pragma once
 #include <string>
-#include <iostream>
-using namespace std;
 
-/*to create song class 3ayz ytl3ly ehh??
-1- yetala3ly name of song , artist , duration , no. of times played for wrapped??? maybe
-2- defult constructor ???
-bs kda
-*/
-
+// One song: just a bundle of data
 class Song {
 public:
-    string title;
-    string artist;
-    float duration; //float is for in the future we make gui and need to convert from seconds to minutes not sure how yet?
-    int count; // no times played
+    std::string title, artist, genre;
+    int duration;     // seconds
+    double rating;    // 0 to 5
+    int playCount;    // used by Wrapped
 
-    Song() { // default constructor
-        title = " ";
-        artist = " ana ";
-        duration = 0;
-        count = 0;
-    }
-
-    Song(string t, string a, float d) { // constructor with variables
-        title = t;
-        artist = a;
-        duration = d;
-        count = 0;
-    }
-
-    void playcount() {
-        count++;
-    }
+    Song(std::string t = "", std::string a = "", std::string g = "", int d = 0, double r = 0)
+        : title(t), artist(a), genre(g), duration(d), rating(r), playCount(0) {}
 };
-
-#endif
