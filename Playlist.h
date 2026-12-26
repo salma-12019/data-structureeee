@@ -2,6 +2,7 @@
 #include <string>
 #include <vector>
 #include "song.h"
+using namespace std;
 
 // One box in the list: a song plus arrows to its neighbours
 struct Node {
@@ -18,7 +19,7 @@ class Playlist {
     Node* current = nullptr;  // selected song
 
 public:
-    std::string name = "My Playlist";
+    string name = "My Playlist";
 
     Playlist() = default;
     Playlist(const Playlist&) = delete;             // copying would free nodes twice
@@ -60,8 +61,8 @@ public:
         return play();
     }
 
-    std::vector<Song> toVector() const { // copy the list into an array, O(n)
-        std::vector<Song> songs;
+    vector<Song> toVector() const { // copy the list into an array, O(n)
+        vector<Song> songs;
         for (Node* n = head; n != nullptr; n = n->next) songs.push_back(n->song);
         return songs;
     }
